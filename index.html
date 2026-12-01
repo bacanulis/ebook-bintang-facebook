@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07152f">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/favicon.svg">
+
 <meta name="description" content="Panduan praktis memahami strategi konten, interaksi, dukungan Bintang Facebook, dan privasi akun. Pelajari inti panduannya dalam sekitar 15 menit.">
 <title>Rahasia Mendapatkan Bintang Facebook — Panduan Praktis</title>
 <style>
@@ -355,6 +358,34 @@ section { padding: 62px 0; }
   .offer-left, .offer-right { padding: 17px 15px; }
   .faq details { padding: 11px 12px; }
   .final-cta { padding: 32px 0; }
+}
+
+
+/* CREATORGUIDE BRAND MOTION */
+.brand{gap:11px;transition:opacity .2s ease}
+.brand:hover{opacity:.92}
+.brand-mark{
+  position:relative;isolation:isolate;overflow:visible;
+  animation:brandPulse 3.2s ease-in-out infinite;
+  background:linear-gradient(135deg,#1685ff 0%,#655cff 55%,#8a62ff 100%);
+}
+.brand-mark:before{
+  content:"";position:absolute;inset:-4px;border-radius:14px;z-index:-1;
+  background:conic-gradient(from 0deg,#49c8ff,#8d70ff,#ffd36a,#49c8ff);
+  filter:blur(7px);opacity:.58;animation:brandAura 5s linear infinite;
+}
+.brand-mark:after{
+  content:"";position:absolute;inset:1px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.34);pointer-events:none;
+}
+.brand-mark{font-size:19px;color:#fff;text-shadow:0 1px 8px rgba(255,255,255,.65)}
+@keyframes brandPulse{
+  0%,100%{transform:translateY(0) scale(1);box-shadow:0 5px 20px #1677f855}
+  50%{transform:translateY(-2px) scale(1.06);box-shadow:0 7px 26px #4c8eff9c}
+}
+@keyframes brandAura{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  .brand-mark,.brand-mark:before{animation:none!important}
 }
 
 </style>
