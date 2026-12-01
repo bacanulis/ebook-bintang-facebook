@@ -388,13 +388,33 @@ section { padding: 62px 0; }
   .brand-mark,.brand-mark:before{animation:none!important}
 }
 
+
+/* CREATORGUIDE CHECKOUT */
+.checkout-overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(3,12,29,.78);backdrop-filter:blur(7px);padding:18px;align-items:center;justify-content:center}
+.checkout-overlay.active{display:flex}
+.checkout-box{width:min(100%,460px);max-height:92vh;overflow:auto;background:#fff;border-radius:22px;padding:25px;box-shadow:0 25px 80px #0006;position:relative}
+.checkout-close{position:absolute;right:15px;top:12px;border:0;background:#eef3fa;color:#19345c;width:36px;height:36px;border-radius:50%;font-size:22px;cursor:pointer}
+.checkout-box h2{margin:4px 42px 6px 0;color:#10264a;font-size:25px;line-height:1.2}
+.checkout-sub{margin:0 0 18px;color:#64748b;font-size:13px}
+.checkout-total{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;background:#f1f6ff;border:1px solid #dce8f8;border-radius:13px;margin:15px 0 18px;color:#233c62;font-weight:800}
+.checkout-total strong{font-size:22px;color:#0b2855}
+.checkout-field{display:block;margin:12px 0}
+.checkout-field span{display:block;font-size:13px;font-weight:800;color:#263d60;margin-bottom:6px}
+.checkout-field input{width:100%;padding:13px 14px;border:1px solid #cbd7e7;border-radius:11px;font:inherit;font-size:15px;outline:none}
+.checkout-field input:focus{border-color:#1677f8;box-shadow:0 0 0 3px #1677f81c}
+.checkout-submit{width:100%;margin-top:8px}
+.checkout-message{font-size:13px;line-height:1.45;color:#b42318;margin:10px 0 0;min-height:18px}
+.checkout-safe{text-align:center;color:#718096;font-size:11px;margin:12px 0 0}
+body.checkout-open{overflow:hidden}
+@media(max-width:480px){.checkout-box{padding:22px 18px;border-radius:18px}.checkout-box h2{font-size:22px}}
+
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
   <a class="brand" href="#"><span class="brand-mark">★</span><span>CREATOR<span style="color:#65baff">GUIDE</span></span></a>
   <nav class="navlinks"><a href="#materi">Isi Ebook</a><a href="#manfaat">Manfaat</a><a href="#harga">Harga</a><a href="#faq">FAQ</a></nav>
-  <a class="navbtn" href="#harga">Dapatkan Ebook</a>
+  <a class="navbtn checkout-trigger" href="#checkout">Dapatkan Ebook</a>
 </div></header>
 <main>
 <section class="hero"><div class="wrap hero-grid">
@@ -403,7 +423,7 @@ section { padding: 62px 0; }
     <h1>Jangan Hanya Posting.<br><span class="shine">Bangun Interaksi,</span><br>Buka Peluang Gajian dari Bintang!</h1>
     <p>Selama ini kamu mungkin sudah rajin membuat konten. Sekarang pelajari pola sederhana untuk membangun hubungan dengan sesama kreator, meningkatkan interaksi, dan membuka peluang mendapatkan dukungan Bintang Facebook—fitur yang bisa menjadi salah satu sumber penghasilan kreator.</p>
     <div class="hero-points"><span>Bahasa sederhana</span><span>Langkah praktis</span><span>Cocok untuk pemula</span></div>
-    <div class="actions"><a class="btn btn-primary" href="#harga">Dapatkan Ebook — Rp49K ↗</a><a class="btn btn-ghost" href="#materi">Lihat Isi Ebook</a></div>
+    <div class="actions"><a class="btn btn-primary checkout-trigger" href="#checkout">Dapatkan Ebook — Rp49K ↗</a><a class="btn btn-ghost" href="#materi">Lihat Isi Ebook</a></div>
     <div class="tiny">Panduan praktis • Sekitar 15 menit untuk memahami inti materi • Format PDF</div>
   </div>
   <div class="book-wrap hero-art">
@@ -454,8 +474,8 @@ section { padding: 62px 0; }
       <div class="price-label">HARGA PERKENALAN</div><div class="price">Rp49.000</div>
       <span class="saving">Selisih Rp1.951.000</span>
       <p style="font-size:13px;color:#66758c;margin:0 0 12px">Satu kali pembayaran untuk mendapatkan panduan PDF yang bisa kamu pelajari kembali kapan saja.</p>
-      <a class="btn btn-primary" href="#pesan" style="width:100%">Ya, Saya Mau Mulai Praktik →</a>
-      <div style="font-size:11px;color:#8a97a9;text-align:center;margin-top:12px">Tombol ini akan diarahkan ke proses checkout setelah integrasi pembayaran selesai.</div>
+      <a class="btn btn-primary checkout-trigger" href="#checkout" style="width:100%">Ya, Saya Mau Mulai Praktik →</a>
+      <div style="font-size:11px;color:#8a97a9;text-align:center;margin-top:12px">Pembayaran aman melalui Midtrans.</div>
     </div>
   </div>
   <p class="disclaimer">Catatan: Nilai Rp2.000.000 merupakan penilaian nilai materi oleh penjual, bukan harga pasar yang telah diverifikasi. Panduan ini membagikan langkah praktis untuk membangun interaksi dan membuka peluang dukungan Bintang. Penerimaan Bintang, kelayakan monetisasi, dan penghasilan tetap bergantung pada akun, audiens, ketersediaan fitur, serta kebijakan Meta. Tidak ada hasil atau pendapatan yang dapat dijamin.</p>
@@ -473,9 +493,134 @@ section { padding: 62px 0; }
 <section class="final-cta" id="pesan"><div class="wrap">
   <h2>Jangan Berhenti di Niat. Mulai Praktikkan Hari Ini!</h2>
   <p>Ambil panduannya, pahami polanya, lalu praktikkan dengan konsisten. Langkah sederhana hari ini bisa menjadi awal untuk membangun komunitas dan membuka peluang dukungan Bintang.</p>
-  <a class="btn btn-primary" href="#harga">Dapatkan Ebook Rp49.000</a>
-  <p style="font-size:11px;margin:16px auto 0;color:#9eb9df">Tautan pembayaran/pemesanan perlu dihubungkan sebelum website online.</p>
+  <a class="btn btn-primary checkout-trigger" href="#checkout">Dapatkan Ebook Rp49.000</a>
+  <p style="font-size:11px;margin:16px auto 0;color:#9eb9df">Pembayaran diproses melalui Midtrans.</p>
 </div></section>
 </main>
 <footer><div class="wrap foot"><span>© 2026 CreatorGuide. Hak cipta dilindungi.</span><span>Panduan digital independen • Bukan produk resmi Facebook/Meta</span></div></footer>
+
+<div class="checkout-overlay" id="checkoutOverlay" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+  <div class="checkout-box">
+    <button class="checkout-close" id="checkoutClose" type="button" aria-label="Tutup">&times;</button>
+    <h2 id="checkoutTitle">Selesaikan Pesanan Ebook</h2>
+    <p class="checkout-sub">Isi data penerima ebook dengan benar. Setelah itu kamu akan diarahkan ke halaman pembayaran Midtrans.</p>
+    <div class="checkout-total"><span>Rahasia Mendapatkan Bintang Facebook</span><strong>Rp49.000</strong></div>
+    <form id="checkoutForm">
+      <label class="checkout-field"><span>Nama lengkap</span><input name="customer_name" type="text" autocomplete="name" maxlength="150" required placeholder="Nama kamu"></label>
+      <label class="checkout-field"><span>Email aktif</span><input name="customer_email" type="email" autocomplete="email" maxlength="255" required placeholder="nama@email.com"></label>
+      <label class="checkout-field"><span>Nomor WhatsApp / HP</span><input name="customer_phone" type="tel" autocomplete="tel" maxlength="30" required placeholder="08xxxxxxxxxx"></label>
+      <button class="btn btn-primary checkout-submit" id="checkoutSubmit" type="submit">Lanjutkan Pembayaran Rp49.000</button>
+      <p class="checkout-message" id="checkoutMessage" role="status" aria-live="polite"></p>
+    </form>
+    <p class="checkout-safe">Pembayaran diproses oleh Midtrans. Jangan tutup halaman sampai proses pengalihan selesai.</p>
+  </div>
+</div>
+<script>
+(() => {
+  const overlay = document.getElementById("checkoutOverlay");
+  const form = document.getElementById("checkoutForm");
+  const closeBtn = document.getElementById("checkoutClose");
+  const submitBtn = document.getElementById("checkoutSubmit");
+  const message = document.getElementById("checkoutMessage");
+
+  function openCheckout(event) {
+    if (event) event.preventDefault();
+    overlay.classList.add("active");
+    document.body.classList.add("checkout-open");
+    message.textContent = "";
+    const first = form.querySelector('input[name="customer_name"]');
+    setTimeout(() => first && first.focus(), 50);
+  }
+  function closeCheckout() {
+    overlay.classList.remove("active");
+    document.body.classList.remove("checkout-open");
+  }
+
+  document.querySelectorAll(".checkout-trigger").forEach(el => {
+    el.addEventListener("click", openCheckout);
+  });
+  closeBtn.addEventListener("click", closeCheckout);
+  overlay.addEventListener("click", e => {
+    if (e.target === overlay) closeCheckout();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && overlay.classList.contains("active")) closeCheckout();
+  });
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    message.style.color = "#64748b";
+    message.textContent = "Menyiapkan pembayaran...";
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Mohon tunggu...";
+
+    const data = Object.fromEntries(new FormData(form).entries());
+    try {
+      const response = await fetch("/api/create-transaction", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success || !result.token || !result.client_key) {
+        throw new Error(result.message || "Gagal menyiapkan pembayaran. Silakan coba lagi.");
+      }
+
+      const scriptUrl = result.is_production
+        ? "https://app.midtrans.com/snap/snap.js"
+        : "https://app.sandbox.midtrans.com/snap/snap.js";
+
+      const existing = document.querySelector('script[data-midtrans-snap="true"]');
+      const launch = () => {
+        if (!window.snap) {
+          throw new Error("Layanan pembayaran belum siap. Muat ulang halaman dan coba lagi.");
+        }
+        window.snap.pay(result.token, {
+          onSuccess: function() {
+            window.location.href = "/payment-success?order_id=" + encodeURIComponent(result.order_id);
+          },
+          onPending: function() {
+            window.location.href = "/payment-pending?order_id=" + encodeURIComponent(result.order_id);
+          },
+          onError: function() {
+            message.style.color = "#b42318";
+            message.textContent = "Pembayaran belum berhasil. Kamu bisa mencoba kembali.";
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Lanjutkan Pembayaran Rp49.000";
+          },
+          onClose: function() {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Lanjutkan Pembayaran Rp49.000";
+            message.textContent = "Jendela pembayaran ditutup. Tekan tombol untuk mencoba kembali.";
+          }
+        });
+      };
+
+      if (existing && window.snap) {
+        launch();
+      } else {
+        const script = existing || document.createElement("script");
+        script.src = scriptUrl;
+        script.setAttribute("data-client-key", result.client_key);
+        script.setAttribute("data-midtrans-snap", "true");
+        script.onload = launch;
+        script.onerror = () => {
+          message.style.color = "#b42318";
+          message.textContent = "Gagal memuat pembayaran Midtrans. Periksa koneksi lalu coba lagi.";
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Lanjutkan Pembayaran Rp49.000";
+        };
+        if (!existing) document.head.appendChild(script);
+      }
+    } catch (err) {
+      message.style.color = "#b42318";
+      message.textContent = err.message || "Terjadi kesalahan. Silakan coba lagi.";
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Lanjutkan Pembayaran Rp49.000";
+    }
+  });
+})();
+</script>
+
 </body></html>
