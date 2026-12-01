@@ -256,6 +256,35 @@ footer{background:#061126;color:#9fb3d3;padding:25px 0;font-size:12px}.foot{disp
   .faq details{padding:12px 13px}
 }
 
+
+/* MOBILE: tighten the two oversized gaps in the hero */
+@media(max-width:800px){
+  .hero-grid{
+    padding:26px 0 22px !important;
+    gap:12px !important;
+  }
+  .hero-grid > div:first-child{margin:0}
+  .hero-grid .eyebrow{margin-top:0}
+  .hero-grid h1{margin:13px 0 12px}
+  .hero-grid p{margin-bottom:14px}
+  .hero-points{margin:13px 0 17px;gap:8px 13px}
+  .hero-grid .tiny{margin-top:9px}
+  .hero-art{
+    min-height:330px !important;
+    margin-top:0;
+    margin-bottom:0;
+  }
+  .hero-art .book-glow{top:15%}
+  .trustgrid{padding-top:15px;padding-bottom:15px}
+}
+@media(max-width:420px){
+  .hero-grid{padding:20px 0 16px !important;gap:8px !important}
+  .hero-grid h1{margin:10px 0 9px}
+  .hero-grid p{font-size:15px;line-height:1.45;margin-bottom:11px}
+  .hero-points{margin:10px 0 13px}
+  .hero-art{min-height:300px !important}
+}
+
 </style>
 </head>
 <body>
