@@ -4,7 +4,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import nodemailer from "nodemailer";
 
 const PRODUCT_PRICE = 49000;
-const SITE_URL = "https://creatorguide.fun/payment-finish.html";
+const SITE_URL = "https://creatorguide.fun";
 
 function verifySignature(body, secret) {
   const {
