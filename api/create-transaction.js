@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 const PRODUCT_NAME = "CreatorGuide Ebook";
 const PRODUCT_PRICE = 49000;
 
-const SITE_URL = "https://ebook-bintang-facebook.vercel.app";
+const SITE_URL = "https://creatorguide.fun";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
