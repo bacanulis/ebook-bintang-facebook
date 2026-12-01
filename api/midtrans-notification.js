@@ -38,22 +38,29 @@ function verifySignature(body, secret) {
   );
 }
 
-function getPaymentStatus(transactionStatus, fraudStatus) {
+function getPaymentStatus(transactionStatus, fraudStatus, statusCode) {
+  // Hanya status pembayaran sukses dengan status_code 200 yang boleh
+  // mengubah pesanan menjadi paid.
   if (
-    transactionStatus === "settlement" ||
+    String(statusCode) === "200" &&
     (
-      transactionStatus === "capture" &&
-      fraudStatus === "accept"
+      transactionStatus === "settlement" ||
+      (
+        transactionStatus === "capture" &&
+        fraudStatus === "accept"
+      )
     )
   ) {
     return "paid";
   }
 
+  // Status non-lunas tetap dipetakan sesuai status transaksi Midtrans.
   if (transactionStatus === "pending") return "pending";
   if (transactionStatus === "deny") return "failed";
   if (transactionStatus === "expire") return "expired";
   if (transactionStatus === "cancel") return "cancelled";
 
+  // Contohnya capture dengan fraud_status challenge: jangan dianggap lunas.
   return null;
 }
 
@@ -285,7 +292,8 @@ export default async function handler(req, res) {
 
     const newStatus = getPaymentStatus(
       transaction_status,
-      fraud_status
+      fraud_status,
+      body.status_code
     );
 
     if (!newStatus) {
