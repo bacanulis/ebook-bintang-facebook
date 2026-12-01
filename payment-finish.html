@@ -6,11 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07152f">
   <title>Status Pembayaran - CreatorGuide</title>
-
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -19,13 +16,13 @@
       place-items: center;
       padding: 20px;
       background: #07152f;
-      color: white;
+      color: #fff;
       font-family: Arial, sans-serif;
     }
 
     .card {
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       padding: 35px 25px;
       border: 1px solid #243b61;
       border-radius: 20px;
@@ -35,19 +32,17 @@
 
     .logo {
       color: #f5c451;
-      font-size: 23px;
+      font-size: 22px;
       font-weight: bold;
       letter-spacing: 1px;
     }
 
     .symbol {
       margin: 28px 0 15px;
-      font-size: 55px;
+      font-size: 58px;
     }
 
-    h1 {
-      font-size: 25px;
-    }
+    h1 { font-size: 25px; }
 
     p {
       color: #c2cde0;
@@ -56,88 +51,78 @@
 
     .order {
       margin: 22px 0;
-      padding: 15px;
+      padding: 13px;
       border-radius: 10px;
       background: #091a35;
       overflow-wrap: anywhere;
       font-size: 13px;
     }
 
-    .amount {
-      color: #f5c451;
-      font-size: 25px;
-      font-weight: bold;
-      margin: 18px 0;
-    }
-
-    .status {
-      margin: 20px 0;
-      padding: 14px;
-      border-radius: 10px;
-      background: #091a35;
-      color: #f5c451;
-      font-weight: bold;
-    }
-
-    .success {
-      color: #42e6a4;
-    }
-
-    .failed {
-      color: #ff7777;
-    }
-
-    a {
+    button, .back {
       display: inline-block;
       margin-top: 15px;
-      padding: 13px 25px;
+      padding: 14px 25px;
+      border: 0;
       border-radius: 30px;
       background: #f5c451;
       color: #07152f;
       text-decoration: none;
       font-weight: bold;
+      cursor: pointer;
+      font-size: 15px;
     }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .hidden { display: none !important; }
 
     .note {
       margin-top: 25px;
       font-size: 12px;
     }
+
+    #message {
+      min-height: 28px;
+    }
   </style>
 </head>
-
 <body>
-
   <main class="card">
-
     <div class="logo">CREATORGUIDE</div>
 
     <div class="symbol" id="symbol">⏳</div>
 
-    <h1 id="title">Memeriksa Pembayaran</h1>
+    <h1 id="title">Pembayaran Sedang Diperiksa</h1>
 
-    <p id="description">
-      Mohon tunggu. Kami sedang memeriksa pembayaran Anda.
+    <p id="message">
+      Terima kasih telah membeli ebook CreatorGuide.
+      Kami sedang memeriksa status pembayaran Anda.
     </p>
 
     <div class="order">
       Nomor pesanan:
-      <strong id="orderId">Memuat...</strong>
+      <strong id="orderId">Belum tersedia</strong>
     </div>
 
-    <div class="amount" id="amount">
-      Rp49.000
-    </div>
+    <button id="downloadButton" class="hidden" type="button">
+      Download Ebook CreatorGuide
+    </button>
 
-    <div class="status" id="status">
-      Menghubungkan ke server...
-    </div>
-
-    <div id="actions"></div>
-
-    <p class="note" id="note">
-      Jangan tutup halaman ini selama pemeriksaan berlangsung.
+    <p id="downloadNote" class="hidden">
+      Klik tombol di atas untuk mendapatkan file ZIP CreatorGuide.
     </p>
 
+    <p id="errorMessage" class="hidden"></p>
+
+    <a class="back" href="/">Kembali ke Website</a>
+
+    <p class="note">
+      Status pembayaran ditentukan berdasarkan
+      verifikasi transaksi Midtrans.
+    </p>
   </main>
 
   <script>
@@ -146,83 +131,27 @@
 
     const symbol = document.getElementById("symbol");
     const title = document.getElementById("title");
-    const description = document.getElementById("description");
+    const message = document.getElementById("message");
     const orderElement = document.getElementById("orderId");
-    const amountElement = document.getElementById("amount");
-    const statusElement = document.getElementById("status");
-    const actionsElement = document.getElementById("actions");
-    const noteElement = document.getElementById("note");
+    const downloadButton = document.getElementById("downloadButton");
+    const downloadNote = document.getElementById("downloadNote");
+    const errorMessage = document.getElementById("errorMessage");
 
+    let paymentVerified = false;
     let checking = false;
-    let finished = false;
-    let timer = null;
 
-    function showError(message) {
+    if (!orderId || !/^CG-[a-zA-Z0-9-]+$/.test(orderId)) {
       symbol.textContent = "⚠️";
-      title.textContent = "Pemeriksaan Terganggu";
-      description.textContent = message;
-      statusElement.textContent = "Silakan coba kembali.";
-      noteElement.textContent =
-        "Status pembayaran belum dapat dipastikan.";
-    }
-
-    function formatRupiah(value) {
-      return new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        maximumFractionDigits: 0
-      }).format(value);
-    }
-
-    function showPaid(data) {
-      finished = true;
-
-      symbol.textContent = "✅";
-      title.textContent = "Pembayaran Berhasil!";
-      title.className = "success";
-
-      description.textContent =
-        "Terima kasih telah membeli CreatorGuide Ebook. Pembayaran Anda telah diverifikasi.";
-
-      statusElement.textContent = "PEMBAYARAN TERKONFIRMASI";
-      statusElement.className = "status success";
-
-      amountElement.textContent = formatRupiah(data.amount);
-
-      noteElement.textContent =
-        "Pembayaran sudah terkonfirmasi. Informasi akses ebook akan disediakan setelah sistem pengiriman diaktifkan.";
-    }
-
-    function showPending() {
-      symbol.textContent = "⏳";
-      title.textContent = "Pembayaran Sedang Diproses";
-      description.textContent =
-        "Kami masih menunggu konfirmasi pembayaran dari sistem.";
-
-      statusElement.textContent = "MENUNGGU PEMBAYARAN";
-      noteElement.textContent =
-        "Halaman akan memeriksa status secara otomatis setiap 3 detik.";
-    }
-
-    function showFailed(data) {
-      finished = true;
-
-      symbol.textContent = "❌";
-      title.textContent = "Pembayaran Tidak Berhasil";
-      description.textContent =
-        "Transaksi ini tidak berhasil diselesaikan.";
-
-      statusElement.textContent =
-        data.payment_status.toUpperCase();
-
-      statusElement.className = "status failed";
-
-      noteElement.textContent =
-        "Silakan kembali ke halaman utama jika ingin mencoba transaksi baru.";
+      title.textContent = "Nomor Pesanan Tidak Valid";
+      message.textContent = "Nomor pesanan tidak ditemukan atau tidak valid.";
+    } else {
+      orderElement.textContent = orderId;
+      checkPayment();
+      setInterval(checkPayment, 3000);
     }
 
     async function checkPayment() {
-      if (checking || finished) return;
+      if (!orderId || paymentVerified || checking) return;
 
       checking = true;
 
@@ -230,73 +159,96 @@
         const response = await fetch(
           "/api/payment-status?order_id=" +
           encodeURIComponent(orderId),
-          {
-            method: "GET",
-            cache: "no-store",
-            headers: {
-              "Accept": "application/json"
-            }
-          }
+          { cache: "no-store" }
         );
 
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-          throw new Error(
-            data.message || "Gagal memeriksa pesanan."
-          );
+          throw new Error(data.message || "Status pembayaran belum tersedia.");
         }
 
         if (data.order_id !== orderId) {
           throw new Error("Nomor pesanan tidak cocok.");
         }
 
-        if (Number(data.amount) !== 49000 ||
-            data.currency !== "IDR") {
-          throw new Error("Data nominal pesanan tidak cocok.");
+        if (
+          Number(data.amount) !== 49000 ||
+          data.currency !== "IDR"
+        ) {
+          throw new Error("Detail pembayaran tidak sesuai.");
         }
-
-        amountElement.textContent = formatRupiah(data.amount);
 
         if (data.payment_status === "paid") {
-          showPaid(data);
-        } else if (
-          data.payment_status === "failed" ||
-          data.payment_status === "expired" ||
-          data.payment_status === "cancelled"
-        ) {
-          showFailed(data);
-        } else {
-          showPending();
+          paymentVerified = true;
+
+          symbol.textContent = "✅";
+          title.textContent = "Pembayaran Berhasil!";
+          message.textContent =
+            "Terima kasih! Pembayaran Anda telah terverifikasi. Ebook CreatorGuide sudah siap diunduh.";
+
+          downloadButton.classList.remove("hidden");
+          downloadNote.classList.remove("hidden");
+          return;
         }
+
+        if (
+          ["failed", "expired", "cancelled"].includes(
+            data.payment_status
+          )
+        ) {
+          paymentVerified = true;
+          symbol.textContent = "❌";
+          title.textContent = "Pembayaran Tidak Berhasil";
+          message.textContent =
+            "Transaksi belum berhasil. Silakan periksa kembali pembayaran Anda.";
+          return;
+        }
+
+        title.textContent = "Menunggu Pembayaran";
+        message.textContent =
+          "Pembayaran Anda masih diproses. Halaman ini akan memeriksa kembali secara otomatis.";
 
       } catch (error) {
         console.error("Payment check error:", error);
-        statusElement.textContent =
-          "Belum berhasil memeriksa status. Akan mencoba kembali.";
       } finally {
         checking = false;
       }
     }
 
-    if (!orderId || !/^CG-[a-zA-Z0-9-]+$/.test(orderId)) {
-      showError("Nomor pesanan tidak valid.");
-      finished = true;
-    } else {
-      orderElement.textContent = orderId;
+    downloadButton.addEventListener("click", async () => {
+      if (!paymentVerified) return;
 
-      checkPayment();
+      downloadButton.disabled = true;
+      downloadButton.textContent = "Menyiapkan Download...";
+      errorMessage.classList.add("hidden");
 
-      timer = setInterval(() => {
-        if (finished) {
-          clearInterval(timer);
-          return;
+      try {
+        const response = await fetch(
+          "/api/create-download?order_id=" +
+          encodeURIComponent(orderId),
+          { cache: "no-store" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.download_url) {
+          throw new Error(
+            data.message || "Gagal menyiapkan download."
+          );
         }
 
-        checkPayment();
-      }, 3000);
-    }
-  </script>
+        window.location.assign(data.download_url);
 
+      } catch (error) {
+        errorMessage.textContent =
+          error.message || "Terjadi kesalahan saat download.";
+
+        errorMessage.classList.remove("hidden");
+        downloadButton.disabled = false;
+        downloadButton.textContent = "Coba Download Lagi";
+      }
+    });
+  </script>
 </body>
 </html>
