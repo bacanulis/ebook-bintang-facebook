@@ -101,6 +101,52 @@ footer{background:#061126;color:#9fb3d3;padding:25px 0;font-size:12px}.foot{disp
 @media(max-width:420px){.hero-art{min-height:390px}.side-note{font-size:9px;padding:7px 9px}.side-note span{width:20px;height:20px}.book{width:66%}}
 @media(prefers-reduced-motion:reduce){.book,.book-glow,.book-tag,.float-icon,.side-note,.orbit{animation:none!important}.book:before{display:none}}
 
+
+/* Animated dark-blue feature strip; desktop typography gets more breathing room */
+.trustbar{
+  background:linear-gradient(-45deg,#06152f,#0b3470,#0757a6,#102b58,#071a38);
+  background-size:320% 320%;
+  animation:trustAurora 13s ease infinite;
+  box-shadow:0 14px 34px rgba(4,22,53,.22);
+  border-top:1px solid rgba(255,255,255,.14);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  overflow:hidden;
+  isolation:isolate;
+}
+.trustbar:before{
+  content:"";
+  position:absolute;inset:-80% -20%;
+  z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 55%,rgba(64,174,255,.30),transparent 38%),
+    radial-gradient(ellipse at 82% 35%,rgba(255,199,74,.17),transparent 32%),
+    linear-gradient(110deg,transparent 35%,rgba(255,255,255,.09) 48%,transparent 60%);
+  animation:trustLightSweep 10s ease-in-out infinite;
+}
+.trustitem{border-right:1px solid rgba(218,235,255,.22)}
+.trustitem b{color:#fff}
+.trustitem small{color:#d3e5ff}
+@keyframes trustAurora{
+  0%,100%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+}
+@keyframes trustLightSweep{
+  0%,100%{transform:translateX(-5%) rotate(-4deg);opacity:.55}
+  50%{transform:translateX(5%) rotate(4deg);opacity:1}
+}
+@media(min-width:801px){
+  .trustgrid{padding:27px 0;gap:24px}
+  .trustitem b{font-size:20px;line-height:1.35}
+  .trustitem small{font-size:15px;line-height:1.5;display:block;margin-top:5px}
+}
+@media(max-width:800px){
+  .trustbar{background-size:260% 260%}
+  .trustitem{border-right:0;border-bottom:1px solid rgba(218,235,255,.22)}
+  .trustitem b{font-size:15px}
+  .trustitem small{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.trustbar,.trustbar:before{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -131,7 +177,7 @@ footer{background:#061126;color:#9fb3d3;padding:25px 0;font-size:12px}.foot{disp
 </div>
 </div></section>
 <div class="trustbar"><div class="wrap trustgrid">
-  <div class="trustitem"><b>⏱ Sekitar 30 Menit</b><small>Materi ringkas dan langsung ke inti</small></div>
+  <div class="trustitem"><b>⏱ Sekitar 15 Menit</b><small>Materi ringkas dan langsung ke inti</small></div>
   <div class="trustitem"><b>📘 7 Halaman Panduan</b><small>Visual, terstruktur, mudah diikuti</small></div>
   <div class="trustitem"><b>📱 Praktis Dipelajari</b><small>Bisa dibaca melalui HP atau komputer</small></div>
 </div></div>
@@ -155,7 +201,7 @@ footer{background:#061126;color:#9fb3d3;padding:25px 0;font-size:12px}.foot{disp
   </div>
 </div></section>
 <section style="padding-top:0"><div class="wrap"><div class="readtime">
-  <div><div class="time-big">30<span style="font-size:25px;letter-spacing:0"> MENIT</span></div><h3>Ringkas. Jelas. Mudah Dipahami.</h3><p>Luangkan sekitar 30 menit untuk membaca dan memahami gambaran langkah-langkah di dalam panduan ini. Kamu bisa mempraktikkannya secara bertahap sesuai kebutuhan.</p></div>
+  <div><div class="time-big">15<span style="font-size:25px;letter-spacing:0"> MENIT</span></div><h3>Ringkas. Jelas. Mudah Dipahami.</h3><p>Luangkan sekitar 15 menit untuk membaca dan memahami gambaran langkah-langkah di dalam panduan ini. Kamu bisa mempraktikkannya secara bertahap sesuai kebutuhan.</p></div>
   <div class="time-list"><div>📘 Materi disusun per bab</div><div>🎯 Fokus pada langkah praktis</div><div>💬 Dilengkapi contoh komentar</div><div>🔐 Ada panduan pengaturan privasi</div></div>
 </div></div></section>
 <section class="offer" id="harga"><div class="wrap">
