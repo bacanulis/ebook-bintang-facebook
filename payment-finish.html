@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07152f">
   <title>Status Pembayaran - CreatorGuide</title>
+
   <style>
     * { box-sizing: border-box; }
 
@@ -89,8 +90,10 @@
     }
   </style>
 </head>
+
 <body>
   <main class="card">
+
     <div class="logo">CREATORGUIDE</div>
 
     <div class="symbol" id="symbol">⏳</div>
@@ -123,6 +126,7 @@
       Status pembayaran ditentukan berdasarkan
       verifikasi transaksi Midtrans.
     </p>
+
   </main>
 
   <script>
@@ -141,21 +145,28 @@
     let checking = false;
 
     if (!orderId || !/^CG-[a-zA-Z0-9-]+$/.test(orderId)) {
+
       symbol.textContent = "⚠️";
       title.textContent = "Nomor Pesanan Tidak Valid";
-      message.textContent = "Nomor pesanan tidak ditemukan atau tidak valid.";
+      message.textContent =
+        "Nomor pesanan tidak ditemukan atau tidak valid.";
+
     } else {
+
       orderElement.textContent = orderId;
+
       checkPayment();
       setInterval(checkPayment, 3000);
     }
 
     async function checkPayment() {
+
       if (!orderId || paymentVerified || checking) return;
 
       checking = true;
 
       try {
+
         const response = await fetch(
           "/api/payment-status?order_id=" +
           encodeURIComponent(orderId),
@@ -165,7 +176,9 @@
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-          throw new Error(data.message || "Status pembayaran belum tersedia.");
+          throw new Error(
+            data.message || "Status pembayaran belum tersedia."
+          );
         }
 
         if (data.order_id !== orderId) {
@@ -180,15 +193,18 @@
         }
 
         if (data.payment_status === "paid") {
+
           paymentVerified = true;
 
           symbol.textContent = "✅";
           title.textContent = "Pembayaran Berhasil!";
+
           message.textContent =
-            "Terima kasih! Pembayaran Anda telah terverifikasi. Ebook CreatorGuide sudah siap diunduh.";
+            "Pembayaran berhasil! Ebook siap diunduh. Informasi pembelian juga dikirim ke email Anda. Jika tidak ada di Inbox, silakan periksa folder Spam.";
 
           downloadButton.classList.remove("hidden");
           downloadNote.classList.remove("hidden");
+
           return;
         }
 
@@ -197,33 +213,44 @@
             data.payment_status
           )
         ) {
+
           paymentVerified = true;
+
           symbol.textContent = "❌";
           title.textContent = "Pembayaran Tidak Berhasil";
+
           message.textContent =
             "Transaksi belum berhasil. Silakan periksa kembali pembayaran Anda.";
+
           return;
         }
 
         title.textContent = "Menunggu Pembayaran";
+
         message.textContent =
           "Pembayaran Anda masih diproses. Halaman ini akan memeriksa kembali secara otomatis.";
 
       } catch (error) {
+
         console.error("Payment check error:", error);
+
       } finally {
+
         checking = false;
       }
     }
 
     downloadButton.addEventListener("click", async () => {
+
       if (!paymentVerified) return;
 
       downloadButton.disabled = true;
       downloadButton.textContent = "Menyiapkan Download...";
+
       errorMessage.classList.add("hidden");
 
       try {
+
         const response = await fetch(
           "/api/create-download?order_id=" +
           encodeURIComponent(orderId),
@@ -232,7 +259,11 @@
 
         const data = await response.json();
 
-        if (!response.ok || !data.success || !data.download_url) {
+        if (
+          !response.ok ||
+          !data.success ||
+          !data.download_url
+        ) {
           throw new Error(
             data.message || "Gagal menyiapkan download."
           );
@@ -241,14 +272,17 @@
         window.location.assign(data.download_url);
 
       } catch (error) {
+
         errorMessage.textContent =
           error.message || "Terjadi kesalahan saat download.";
 
         errorMessage.classList.remove("hidden");
+
         downloadButton.disabled = false;
         downloadButton.textContent = "Coba Download Lagi";
       }
     });
+
   </script>
 </body>
 </html>
