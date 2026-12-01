@@ -3,9 +3,10 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07152f">
   <title>Status Pembayaran - CreatorGuide</title>
+
   <style>
     * { box-sizing: border-box; }
 
@@ -16,7 +17,7 @@
       place-items: center;
       padding: 20px;
       background: #07152f;
-      color: #fff;
+      color: white;
       font-family: Arial, sans-serif;
     }
 
@@ -24,7 +25,7 @@
       width: 100%;
       max-width: 480px;
       padding: 35px 25px;
-      border: 1px solid #243b61;
+      border: 1px solid #29436c;
       border-radius: 20px;
       background: #102344;
       text-align: center;
@@ -51,11 +52,20 @@
 
     .order {
       margin: 22px 0;
-      padding: 13px;
+      padding: 14px;
       border-radius: 10px;
       background: #091a35;
       overflow-wrap: anywhere;
       font-size: 13px;
+    }
+
+    .status {
+      margin: 20px 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #091a35;
+      color: #f5c451;
+      font-weight: bold;
     }
 
     a {
@@ -75,45 +85,144 @@
     }
   </style>
 </head>
+
 <body>
   <main class="card">
     <div class="logo">CREATORGUIDE</div>
 
-    <div class="symbol">⏳</div>
+    <div class="symbol" id="symbol">⏳</div>
 
-    <h1>Pembayaran Sedang Diperiksa</h1>
+    <h1 id="title">Memeriksa Pembayaran</h1>
 
-    <p>
-      Terima kasih telah membeli ebook CreatorGuide.
-      Kami sedang memeriksa status pembayaran Anda.
+    <p id="description">
+      Mohon tunggu. Kami sedang memeriksa pembayaran Anda.
     </p>
 
     <div class="order">
       Nomor pesanan:
-      <strong id="orderId">Belum tersedia</strong>
+      <strong id="orderId">Memuat...</strong>
     </div>
 
-    <p>
-      Jika pembayaran berhasil diverifikasi,
-      Anda akan mendapatkan akses unduhan
-      CREATORGUIDE.zip.
-    </p>
+    <div class="status" id="status">
+      Menghubungkan ke server...
+    </div>
 
     <a href="/">Kembali ke Website</a>
 
     <p class="note">
-      Halaman ini bukan bukti pembayaran berhasil.
-      Status resmi akan ditentukan berdasarkan
-      verifikasi transaksi Midtrans.
+      Status pembayaran ditentukan berdasarkan
+      verifikasi transaksi di server CreatorGuide.
+      Jangan menutup halaman sebelum pemeriksaan selesai.
     </p>
   </main>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(location.search);
     const orderId = params.get("order_id");
 
-    if (orderId && /^CG-[a-zA-Z0-9-]+$/.test(orderId)) {
-      document.getElementById("orderId").textContent = orderId;
+    const symbol = document.getElementById("symbol");
+    const title = document.getElementById("title");
+    const description = document.getElementById("description");
+    const statusBox = document.getElementById("status");
+    const orderBox = document.getElementById("orderId");
+
+    let attempts = 0;
+    const maxAttempts = 60;
+    let stopped = false;
+
+    if (!orderId || !/^CG-[a-zA-Z0-9-]+$/.test(orderId)) {
+      symbol.textContent = "⚠️";
+      title.textContent = "Nomor Pesanan Tidak Valid";
+      description.textContent =
+        "Nomor pesanan tidak ditemukan. Silakan hubungi bantuan.";
+      statusBox.textContent = "Pemeriksaan tidak dapat dilakukan.";
+      orderBox.textContent = "Tidak tersedia";
+      stopped = true;
+    } else {
+      orderBox.textContent = orderId;
+      checkPayment();
+    }
+
+    async function checkPayment() {
+      if (stopped) return;
+
+      attempts++;
+
+      try {
+        const response = await fetch(
+          "/api/payment-status?order_id=" +
+          encodeURIComponent(orderId),
+          { cache: "no-store" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Pemeriksaan gagal");
+        }
+
+        switch (data.payment_status) {
+          case "paid":
+            symbol.textContent = "✅";
+            title.textContent = "Pembayaran Berhasil!";
+            description.textContent =
+              "Pembayaran Anda telah berhasil diverifikasi.";
+            statusBox.textContent =
+              "LUNAS — Rp" + Number(data.amount).toLocaleString("id-ID");
+
+            // Unduhan ZIP akan dihubungkan setelah API
+            // pengiriman file selesai dibuat dan diuji.
+            stopped = true;
+            return;
+
+          case "pending":
+            symbol.textContent = "⏳";
+            title.textContent = "Menunggu Pembayaran";
+            description.textContent =
+              "Silakan selesaikan pembayaran melalui metode yang Anda pilih.";
+            statusBox.textContent = "MENUNGGU PEMBAYARAN";
+            break;
+
+          case "failed":
+          case "cancelled":
+            symbol.textContent = "❌";
+            title.textContent = "Pembayaran Tidak Berhasil";
+            description.textContent =
+              "Transaksi belum berhasil. Silakan kembali ke website.";
+            statusBox.textContent = "PEMBAYARAN GAGAL";
+            stopped = true;
+            return;
+
+          case "expired":
+            symbol.textContent = "⌛";
+            title.textContent = "Pembayaran Kedaluwarsa";
+            description.textContent =
+              "Batas waktu pembayaran telah berakhir.";
+            statusBox.textContent = "TRANSAKSI KEDALUWARSA";
+            stopped = true;
+            return;
+
+          default:
+            symbol.textContent = "⏳";
+            title.textContent = "Status Sedang Diperiksa";
+            description.textContent =
+              "Kami sedang memperbarui informasi transaksi.";
+            statusBox.textContent = "MEMERIKSA STATUS";
+        }
+
+      } catch (error) {
+        console.error(error);
+        statusBox.textContent =
+          "Belum dapat menghubungi server. Mencoba kembali...";
+      }
+
+      if (attempts >= maxAttempts) {
+        statusBox.textContent =
+          "Pemeriksaan otomatis berhenti. Silakan muat ulang halaman.";
+        return;
+      }
+
+      setTimeout(checkPayment, 5000);
     }
   </script>
 </body>
