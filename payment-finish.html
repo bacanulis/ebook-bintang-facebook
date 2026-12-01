@@ -3,12 +3,14 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07152f">
   <title>Status Pembayaran - CreatorGuide</title>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -23,9 +25,9 @@
 
     .card {
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       padding: 35px 25px;
-      border: 1px solid #29436c;
+      border: 1px solid #243b61;
       border-radius: 20px;
       background: #102344;
       text-align: center;
@@ -33,17 +35,19 @@
 
     .logo {
       color: #f5c451;
-      font-size: 22px;
+      font-size: 23px;
       font-weight: bold;
       letter-spacing: 1px;
     }
 
     .symbol {
       margin: 28px 0 15px;
-      font-size: 58px;
+      font-size: 55px;
     }
 
-    h1 { font-size: 25px; }
+    h1 {
+      font-size: 25px;
+    }
 
     p {
       color: #c2cde0;
@@ -52,11 +56,18 @@
 
     .order {
       margin: 22px 0;
-      padding: 14px;
+      padding: 15px;
       border-radius: 10px;
       background: #091a35;
       overflow-wrap: anywhere;
       font-size: 13px;
+    }
+
+    .amount {
+      color: #f5c451;
+      font-size: 25px;
+      font-weight: bold;
+      margin: 18px 0;
     }
 
     .status {
@@ -68,10 +79,18 @@
       font-weight: bold;
     }
 
+    .success {
+      color: #42e6a4;
+    }
+
+    .failed {
+      color: #ff7777;
+    }
+
     a {
       display: inline-block;
       margin-top: 15px;
-      padding: 13px 24px;
+      padding: 13px 25px;
       border-radius: 30px;
       background: #f5c451;
       color: #07152f;
@@ -87,7 +106,9 @@
 </head>
 
 <body>
+
   <main class="card">
+
     <div class="logo">CREATORGUIDE</div>
 
     <div class="symbol" id="symbol">⏳</div>
@@ -103,127 +124,179 @@
       <strong id="orderId">Memuat...</strong>
     </div>
 
+    <div class="amount" id="amount">
+      Rp49.000
+    </div>
+
     <div class="status" id="status">
       Menghubungkan ke server...
     </div>
 
-    <a href="/">Kembali ke Website</a>
+    <div id="actions"></div>
 
-    <p class="note">
-      Status pembayaran ditentukan berdasarkan
-      verifikasi transaksi di server CreatorGuide.
-      Jangan menutup halaman sebelum pemeriksaan selesai.
+    <p class="note" id="note">
+      Jangan tutup halaman ini selama pemeriksaan berlangsung.
     </p>
+
   </main>
 
   <script>
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(window.location.search);
     const orderId = params.get("order_id");
 
     const symbol = document.getElementById("symbol");
     const title = document.getElementById("title");
     const description = document.getElementById("description");
-    const statusBox = document.getElementById("status");
-    const orderBox = document.getElementById("orderId");
+    const orderElement = document.getElementById("orderId");
+    const amountElement = document.getElementById("amount");
+    const statusElement = document.getElementById("status");
+    const actionsElement = document.getElementById("actions");
+    const noteElement = document.getElementById("note");
 
-    let attempts = 0;
-    const maxAttempts = 60;
-    let stopped = false;
+    let checking = false;
+    let finished = false;
+    let timer = null;
 
-    if (!orderId || !/^CG-[a-zA-Z0-9-]+$/.test(orderId)) {
+    function showError(message) {
       symbol.textContent = "⚠️";
-      title.textContent = "Nomor Pesanan Tidak Valid";
+      title.textContent = "Pemeriksaan Terganggu";
+      description.textContent = message;
+      statusElement.textContent = "Silakan coba kembali.";
+      noteElement.textContent =
+        "Status pembayaran belum dapat dipastikan.";
+    }
+
+    function formatRupiah(value) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(value);
+    }
+
+    function showPaid(data) {
+      finished = true;
+
+      symbol.textContent = "✅";
+      title.textContent = "Pembayaran Berhasil!";
+      title.className = "success";
+
       description.textContent =
-        "Nomor pesanan tidak ditemukan. Silakan hubungi bantuan.";
-      statusBox.textContent = "Pemeriksaan tidak dapat dilakukan.";
-      orderBox.textContent = "Tidak tersedia";
-      stopped = true;
-    } else {
-      orderBox.textContent = orderId;
-      checkPayment();
+        "Terima kasih telah membeli CreatorGuide Ebook. Pembayaran Anda telah diverifikasi.";
+
+      statusElement.textContent = "PEMBAYARAN TERKONFIRMASI";
+      statusElement.className = "status success";
+
+      amountElement.textContent = formatRupiah(data.amount);
+
+      noteElement.textContent =
+        "Pembayaran sudah terkonfirmasi. Informasi akses ebook akan disediakan setelah sistem pengiriman diaktifkan.";
+    }
+
+    function showPending() {
+      symbol.textContent = "⏳";
+      title.textContent = "Pembayaran Sedang Diproses";
+      description.textContent =
+        "Kami masih menunggu konfirmasi pembayaran dari sistem.";
+
+      statusElement.textContent = "MENUNGGU PEMBAYARAN";
+      noteElement.textContent =
+        "Halaman akan memeriksa status secara otomatis setiap 3 detik.";
+    }
+
+    function showFailed(data) {
+      finished = true;
+
+      symbol.textContent = "❌";
+      title.textContent = "Pembayaran Tidak Berhasil";
+      description.textContent =
+        "Transaksi ini tidak berhasil diselesaikan.";
+
+      statusElement.textContent =
+        data.payment_status.toUpperCase();
+
+      statusElement.className = "status failed";
+
+      noteElement.textContent =
+        "Silakan kembali ke halaman utama jika ingin mencoba transaksi baru.";
     }
 
     async function checkPayment() {
-      if (stopped) return;
+      if (checking || finished) return;
 
-      attempts++;
+      checking = true;
 
       try {
         const response = await fetch(
           "/api/payment-status?order_id=" +
           encodeURIComponent(orderId),
-          { cache: "no-store" }
+          {
+            method: "GET",
+            cache: "no-store",
+            headers: {
+              "Accept": "application/json"
+            }
+          }
         );
 
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-          throw new Error(data.message || "Pemeriksaan gagal");
+          throw new Error(
+            data.message || "Gagal memeriksa pesanan."
+          );
         }
 
-        switch (data.payment_status) {
-          case "paid":
-            symbol.textContent = "✅";
-            title.textContent = "Pembayaran Berhasil!";
-            description.textContent =
-              "Pembayaran Anda telah berhasil diverifikasi.";
-            statusBox.textContent =
-              "LUNAS — Rp" + Number(data.amount).toLocaleString("id-ID");
+        if (data.order_id !== orderId) {
+          throw new Error("Nomor pesanan tidak cocok.");
+        }
 
-            // Unduhan ZIP akan dihubungkan setelah API
-            // pengiriman file selesai dibuat dan diuji.
-            stopped = true;
-            return;
+        if (Number(data.amount) !== 49000 ||
+            data.currency !== "IDR") {
+          throw new Error("Data nominal pesanan tidak cocok.");
+        }
 
-          case "pending":
-            symbol.textContent = "⏳";
-            title.textContent = "Menunggu Pembayaran";
-            description.textContent =
-              "Silakan selesaikan pembayaran melalui metode yang Anda pilih.";
-            statusBox.textContent = "MENUNGGU PEMBAYARAN";
-            break;
+        amountElement.textContent = formatRupiah(data.amount);
 
-          case "failed":
-          case "cancelled":
-            symbol.textContent = "❌";
-            title.textContent = "Pembayaran Tidak Berhasil";
-            description.textContent =
-              "Transaksi belum berhasil. Silakan kembali ke website.";
-            statusBox.textContent = "PEMBAYARAN GAGAL";
-            stopped = true;
-            return;
-
-          case "expired":
-            symbol.textContent = "⌛";
-            title.textContent = "Pembayaran Kedaluwarsa";
-            description.textContent =
-              "Batas waktu pembayaran telah berakhir.";
-            statusBox.textContent = "TRANSAKSI KEDALUWARSA";
-            stopped = true;
-            return;
-
-          default:
-            symbol.textContent = "⏳";
-            title.textContent = "Status Sedang Diperiksa";
-            description.textContent =
-              "Kami sedang memperbarui informasi transaksi.";
-            statusBox.textContent = "MEMERIKSA STATUS";
+        if (data.payment_status === "paid") {
+          showPaid(data);
+        } else if (
+          data.payment_status === "failed" ||
+          data.payment_status === "expired" ||
+          data.payment_status === "cancelled"
+        ) {
+          showFailed(data);
+        } else {
+          showPending();
         }
 
       } catch (error) {
-        console.error(error);
-        statusBox.textContent =
-          "Belum dapat menghubungi server. Mencoba kembali...";
+        console.error("Payment check error:", error);
+        statusElement.textContent =
+          "Belum berhasil memeriksa status. Akan mencoba kembali.";
+      } finally {
+        checking = false;
       }
+    }
 
-      if (attempts >= maxAttempts) {
-        statusBox.textContent =
-          "Pemeriksaan otomatis berhenti. Silakan muat ulang halaman.";
-        return;
-      }
+    if (!orderId || !/^CG-[a-zA-Z0-9-]+$/.test(orderId)) {
+      showError("Nomor pesanan tidak valid.");
+      finished = true;
+    } else {
+      orderElement.textContent = orderId;
 
-      setTimeout(checkPayment, 5000);
+      checkPayment();
+
+      timer = setInterval(() => {
+        if (finished) {
+          clearInterval(timer);
+          return;
+        }
+
+        checkPayment();
+      }, 3000);
     }
   </script>
+
 </body>
 </html>
