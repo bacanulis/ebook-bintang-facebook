@@ -578,10 +578,10 @@ body.checkout-open{overflow:hidden}
         }
         window.snap.pay(result.token, {
           onSuccess: function() {
-            window.location.href = "/payment-success?order_id=" + encodeURIComponent(result.order_id);
+            window.location.href = "/payment-finish.html?order_id=" + encodeURIComponent(result.order_id);
           },
           onPending: function() {
-            window.location.href = "/payment-pending?order_id=" + encodeURIComponent(result.order_id);
+            window.location.href = "/payment-finish.html?order_id=" + encodeURIComponent(result.order_id);
           },
           onError: function() {
             message.style.color = "#b42318";
