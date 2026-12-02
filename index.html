@@ -417,20 +417,20 @@ body.checkout-open{overflow:hidden}
 }
 
 
-/* CREATORGUIDE RESPONSIVE GALLERY */
+/* CREATORGUIDE RESPONSIVE GALLERY — 3 desktop / 1 mobile, autoplay loop */
 .preview-gallery{background:#f6f9fe;padding:0!important;margin:0;overflow:hidden}
-.preview-gallery .wrap{padding-top:0!important;padding-bottom:0!important}
+.preview-gallery .wrap{padding:0!important}
 .preview-carousel{position:relative;width:min(100%,1120px);margin:0 auto;padding:0}
-.preview-viewport{overflow:visible;border-radius:0;box-shadow:none;background:transparent}
-.preview-track{display:flex;gap:16px;transform:none!important;transition:none;will-change:auto}
+.preview-viewport{overflow:hidden;border-radius:0;box-shadow:none;background:transparent}
+.preview-track{display:flex;gap:16px;transform:translateX(0);transition:transform .55s ease;will-change:transform}
 .preview-slide{flex:0 0 calc((100% - 32px)/3);min-width:0;display:flex;align-items:center;justify-content:center}
 .preview-slide img{display:block;width:100%;height:auto;max-height:360px;aspect-ratio:1/1;object-fit:contain;border-radius:12px;box-shadow:0 5px 18px rgba(10,35,75,.10)}
 .preview-arrow,.preview-dots,.preview-hint{display:none}
 @media(max-width:700px){
  .preview-gallery{padding:0!important}
  .preview-carousel{width:100%;padding:0 34px}
- .preview-viewport{overflow:hidden;border-radius:11px;box-shadow:0 5px 18px rgba(10,35,75,.10);background:#eaf0fa;touch-action:pan-y}
- .preview-track{gap:0;transition:transform .42s ease;will-change:transform}
+ .preview-viewport{border-radius:11px;box-shadow:0 5px 18px rgba(10,35,75,.10);background:#eaf0fa;touch-action:pan-y}
+ .preview-track{gap:0;transition:transform .45s ease}
  .preview-slide{flex:0 0 100%}
  .preview-slide img{width:100%;max-height:420px;border-radius:0;box-shadow:none}
  .preview-arrow{display:block;position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#0b2852;color:#fff;font-size:19px;line-height:1;cursor:pointer;z-index:2}
@@ -685,43 +685,91 @@ body.checkout-open{overflow:hidden}
   const root = document.getElementById('creatorPreview');
   if (!root) return;
   const track = root.querySelector('.preview-track');
-  const slides = [...root.querySelectorAll('.preview-slide')];
   const dots = [...root.querySelectorAll('.preview-dot')];
   const prev = root.querySelector('.preview-prev');
   const next = root.querySelector('.preview-next');
+  const originals = [...track.querySelectorAll('.preview-slide')];
+  const count = originals.length;
+  if (!count) return;
+
   let index = 0;
+  let timer = null;
   let startX = 0;
   let deltaX = 0;
-  let timer;
+  let resizeTimer = null;
 
-  function show(nextIndex) {
-    index = (nextIndex + slides.length) % slides.length;
-    if (window.matchMedia('(max-width: 700px)').matches) {
-      track.style.transform = `translateX(-${index * 100}%)`;
-    } else {
-      track.style.transform = 'none';
-    }
-    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+  // Duplicate the first slides so the carousel can loop seamlessly.
+  track.querySelectorAll('[data-carousel-clone="true"]').forEach(el => el.remove());
+  originals.forEach(slide => {
+    const clone = slide.cloneNode(true);
+    clone.setAttribute('data-carousel-clone', 'true');
+    clone.querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
+    track.appendChild(clone);
+  });
+
+  function isMobile() {
+    return window.matchMedia('(max-width: 700px)').matches;
   }
-  window.addEventListener('resize', () => show(index));
+  function stepSize() {
+    const first = track.querySelector('.preview-slide');
+    if (!first) return 0;
+    const style = getComputedStyle(track);
+    return first.getBoundingClientRect().width + (parseFloat(style.columnGap || style.gap) || 0);
+  }
+  function updateDots() {
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === (index % count))));
+  }
+  function move(animate = true) {
+    track.style.transition = animate ? '' : 'none';
+    track.style.transform = `translate3d(${-index * stepSize()}px,0,0)`;
+    updateDots();
+  }
+  function show(nextIndex) {
+    index = nextIndex;
+    move(true);
+    if (index >= count) {
+      const finish = () => {
+        if (index >= count) {
+          index = index % count;
+          move(false);
+          track.offsetHeight;
+          track.style.transition = '';
+        }
+      };
+      track.addEventListener('transitionend', finish, {once:true});
+    }
+  }
   function restart() {
     clearInterval(timer);
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      timer = setInterval(() => show(index + 1), 4200);
+      timer = setInterval(() => show(index + 1), 3500);
     }
   }
-  prev.addEventListener('click', () => { show(index - 1); restart(); });
-  next.addEventListener('click', () => { show(index + 1); restart(); });
-  dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); restart(); }));
-  root.addEventListener('mouseenter', () => clearInterval(timer));
-  root.addEventListener('mouseleave', restart);
-  root.addEventListener('touchstart', e => { startX = e.changedTouches[0].clientX; deltaX = 0; clearInterval(timer); }, {passive:true});
-  root.addEventListener('touchmove', e => { deltaX = e.changedTouches[0].clientX - startX; }, {passive:true});
+  function goTo(i) {
+    index = i;
+    move(true);
+    restart();
+  }
+  prev?.addEventListener('click', () => goTo((index - 1 + count) % count));
+  next?.addEventListener('click', () => goTo((index + 1) % count));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
+  root.addEventListener('touchstart', e => {
+    startX = e.changedTouches[0].clientX;
+    deltaX = 0;
+    clearInterval(timer);
+  }, {passive:true});
+  root.addEventListener('touchmove', e => {
+    deltaX = e.changedTouches[0].clientX - startX;
+  }, {passive:true});
   root.addEventListener('touchend', () => {
     if (Math.abs(deltaX) > 40) show(index + (deltaX < 0 ? 1 : -1));
     restart();
   }, {passive:true});
-  show(0);
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { move(false); track.style.transition = ''; }, 120);
+  });
+  move(false);
   restart();
 })();
 </script>
