@@ -6,7 +6,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-const PRODUCT_PRICE = 49000;
+const VALID_PRODUCT_PRICES = [49000, 79000];
 const DOWNLOAD_EXPIRES_SECONDS = 300;
 
 function getR2Client() {
@@ -86,7 +86,7 @@ export default async function handler(req, res) {
 
     if (
       order.payment_status !== "paid" ||
-      Number(order.amount) !== PRODUCT_PRICE ||
+      !VALID_PRODUCT_PRICES.includes(Number(order.amount)) ||
       order.currency !== "IDR"
     ) {
       return res.status(403).json({

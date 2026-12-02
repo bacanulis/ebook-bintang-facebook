@@ -3,7 +3,8 @@ import { neon } from "@neondatabase/serverless";
 import { createHash, timingSafeEqual } from "node:crypto";
 import nodemailer from "nodemailer";
 
-const PRODUCT_PRICE = 49000;
+const CURRENT_PRODUCT_PRICE = 79000;
+const VALID_PRODUCT_PRICES = [49000, CURRENT_PRODUCT_PRICE];
 const SITE_URL = "https://creatorguide.fun";
 
 function verifySignature(body, secret) {
@@ -122,6 +123,8 @@ async function sendBuyerEmail(sql, orderId) {
 
   const email = claimed[0];
   const safeOrderId = escapeHtml(email.order_id);
+  const orderDetails = await sql`SELECT amount FROM orders WHERE order_id = ${orderId} LIMIT 1`;
+  const formattedAmount = `Rp${Number(orderDetails[0]?.amount || 0).toLocaleString("id-ID")}`;
 
   const downloadPage =
     `${SITE_URL}/payment-finish.html?order_id=${encodeURIComponent(email.order_id)}`;
@@ -139,7 +142,7 @@ async function sendBuyerEmail(sql, orderId) {
         "Pembayaran Anda telah berhasil diverifikasi.",
         "",
         `Nomor pesanan: ${email.order_id}`,
-        "Total pembayaran: Rp49.000",
+        `Total pembayaran: ${formattedAmount}`,
         "",
         "Akses dan download ebook melalui tautan berikut:",
         downloadPage,
@@ -175,7 +178,7 @@ async function sendBuyerEmail(sql, orderId) {
                 <strong>Nomor pesanan:</strong><br>
                 ${safeOrderId}<br><br>
                 <strong>Total pembayaran:</strong><br>
-                Rp49.000
+                ${formattedAmount}
               </div>
 
               <p style="margin-top:25px;">
@@ -275,7 +278,7 @@ export default async function handler(req, res) {
 
     if (
       !Number.isSafeInteger(amount) ||
-      amount !== PRODUCT_PRICE
+      !VALID_PRODUCT_PRICES.includes(amount)
     ) {
       return res.status(400).json({
         success: false,
@@ -327,7 +330,7 @@ export default async function handler(req, res) {
           END,
           updated_at = NOW()
         WHERE order_id = ${order_id}
-          AND amount = ${PRODUCT_PRICE}
+          AND amount = ${amount}
           AND payment_status <> 'paid'
           AND payment_status IS DISTINCT FROM ${newStatus}
         RETURNING
@@ -372,7 +375,7 @@ export default async function handler(req, res) {
         UPDATE sales_summary
         SET
           total_sales = total_sales + 1,
-          total_revenue = total_revenue + ${PRODUCT_PRICE},
+          total_revenue = total_revenue + ${amount},
           updated_at = NOW()
         WHERE id = 1
           AND EXISTS (

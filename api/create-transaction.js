@@ -3,7 +3,7 @@ import { neon } from "@neondatabase/serverless";
 import { randomBytes } from "node:crypto";
 
 const PRODUCT_NAME = "CreatorGuide Ebook";
-const PRODUCT_PRICE = 49000;
+const PRODUCT_PRICE = 79000;
 
 const SITE_URL = "https://creatorguide.fun";
 
