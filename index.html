@@ -416,6 +416,35 @@ body.checkout-open{overflow:hidden}
   .foot span{display:block;line-height:1.4}
 }
 
+
+/* CREATORGUIDE IMAGE CAROUSEL — compact and lightweight */
+.preview-gallery{background:#f6f9fe;padding:22px 0 24px;overflow:hidden}
+.preview-gallery .gallery-head{text-align:center;margin:0 auto 14px;max-width:700px;padding:0 12px}
+.preview-gallery .gallery-kicker{display:block;color:#1677f8;font-size:11px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase}
+.preview-gallery .gallery-title{margin:4px 0 0;color:#0b1e3d;font-size:clamp(20px,3vw,27px);line-height:1.2}
+.preview-carousel{position:relative;width:min(100%,760px);margin:auto;padding:0 48px}
+.preview-viewport{overflow:hidden;border-radius:15px;touch-action:pan-y;box-shadow:0 10px 28px rgba(10,35,75,.12);background:#eaf0fa}
+.preview-track{display:flex;transition:transform .42s ease;will-change:transform}
+.preview-slide{flex:0 0 100%;min-width:0;display:flex;align-items:center;justify-content:center}
+.preview-slide img{display:block;width:100%;height:auto;max-height:540px;object-fit:contain;aspect-ratio:1/1}
+.preview-arrow{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:#0b2852;color:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 5px 14px #07152f30;z-index:2}
+.preview-arrow:hover{background:#1677f8}
+.preview-prev{left:4px}.preview-next{right:4px}
+.preview-dots{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:11px}
+.preview-dot{width:8px;height:8px;border:0;border-radius:99px;background:#c3d1e5;padding:0;cursor:pointer;transition:width .2s,background .2s}
+.preview-dot[aria-current="true"]{width:22px;background:#1677f8}
+.preview-hint{text-align:center;color:#718096;font-size:11px;margin:7px 0 0}
+@media(max-width:600px){
+ .preview-gallery{padding:17px 0 19px}
+ .preview-gallery .gallery-head{margin-bottom:10px}
+ .preview-carousel{padding:0 34px}
+ .preview-viewport{border-radius:11px}
+ .preview-arrow{width:30px;height:30px;font-size:19px}
+ .preview-prev{left:0}.preview-next{right:0}
+ .preview-slide img{max-height:420px}
+}
+@media(prefers-reduced-motion:reduce){.preview-track{transition:none}}
+
 </style>
 </head>
 <body>
@@ -486,6 +515,33 @@ body.checkout-open{overflow:hidden}
   </div>
   <p class="disclaimer">Catatan: Ebook ini merupakan panduan edukasi independen, bukan jaminan memperoleh Bintang, like, komentar, followers, atau penghasilan. Hasil bergantung pada kualitas konten, respons pengguna, aktivitas akun, kelayakan fitur, dan kebijakan Meta. Gunakan pola interaksi secara wajar, autentik, dan tanpa spam atau pertukaran interaksi yang melanggar kebijakan platform.</p>
 </div></section>
+
+<section class="preview-gallery" aria-label="Preview gambar CreatorGuide">
+  <div class="wrap">
+    <div class="gallery-head">
+      <span class="gallery-kicker">Lihat sekilas</span>
+      <h2 class="gallery-title">Contoh Materi & Panduan CreatorGuide</h2>
+    </div>
+    <div class="preview-carousel" id="creatorPreview">
+      <button class="preview-arrow preview-prev" type="button" aria-label="Gambar sebelumnya">&#8249;</button>
+      <div class="preview-viewport">
+        <div class="preview-track">
+          <div class="preview-slide"><img src="/preview-reels.webp" alt="Panduan membuat konten Reels tanpa wajah" width="900" height="900" loading="lazy" decoding="async"></div>
+          <div class="preview-slide"><img src="/preview-interaksi.webp" alt="Contoh strategi meningkatkan interaksi like dan komentar" width="900" height="900" loading="lazy" decoding="async"></div>
+          <div class="preview-slide"><img src="/preview-bintang.webp" alt="Panduan mendapatkan Bintang Facebook dalam CreatorGuide" width="900" height="900" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+      <button class="preview-arrow preview-next" type="button" aria-label="Gambar berikutnya">&#8250;</button>
+      <div class="preview-dots" aria-label="Pilih gambar">
+        <button class="preview-dot" type="button" aria-label="Gambar 1" aria-current="true"></button>
+        <button class="preview-dot" type="button" aria-label="Gambar 2" aria-current="false"></button>
+        <button class="preview-dot" type="button" aria-label="Gambar 3" aria-current="false"></button>
+      </div>
+      <p class="preview-hint">Geser gambar atau gunakan tombol panah</p>
+    </div>
+  </div>
+</section>
+
 <section class="faq" id="faq"><div class="wrap">
   <div class="section-head"><span class="kicker">Pertanyaan Umum</span><h2>Masih Ada yang Ingin Ditanyakan?</h2></div>
   <div class="faq-list">
@@ -627,6 +683,48 @@ body.checkout-open{overflow:hidden}
       submitBtn.textContent = "Lanjutkan Pembayaran Rp49.000";
     }
   });
+})();
+</script>
+
+
+<script>
+(() => {
+  const root = document.getElementById('creatorPreview');
+  if (!root) return;
+  const track = root.querySelector('.preview-track');
+  const slides = [...root.querySelectorAll('.preview-slide')];
+  const dots = [...root.querySelectorAll('.preview-dot')];
+  const prev = root.querySelector('.preview-prev');
+  const next = root.querySelector('.preview-next');
+  let index = 0;
+  let startX = 0;
+  let deltaX = 0;
+  let timer;
+
+  function show(nextIndex) {
+    index = (nextIndex + slides.length) % slides.length;
+    track.style.transform = `translateX(-${index * 100}%)`;
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+  }
+  function restart() {
+    clearInterval(timer);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      timer = setInterval(() => show(index + 1), 4200);
+    }
+  }
+  prev.addEventListener('click', () => { show(index - 1); restart(); });
+  next.addEventListener('click', () => { show(index + 1); restart(); });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); restart(); }));
+  root.addEventListener('mouseenter', () => clearInterval(timer));
+  root.addEventListener('mouseleave', restart);
+  root.addEventListener('touchstart', e => { startX = e.changedTouches[0].clientX; deltaX = 0; clearInterval(timer); }, {passive:true});
+  root.addEventListener('touchmove', e => { deltaX = e.changedTouches[0].clientX - startX; }, {passive:true});
+  root.addEventListener('touchend', () => {
+    if (Math.abs(deltaX) > 40) show(index + (deltaX < 0 ? 1 : -1));
+    restart();
+  }, {passive:true});
+  show(0);
+  restart();
 })();
 </script>
 
