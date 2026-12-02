@@ -124,7 +124,7 @@
 
     <p class="note">
       Status pembayaran ditentukan berdasarkan
-      verifikasi transaksi Midtrans.
+      verifikasi transaksi Fintar.
     </p>
 
   </main>
@@ -186,7 +186,7 @@
         }
 
         if (
-          Number(data.amount) !== 49000 ||
+          ![49000, 79000].includes(Number(data.amount)) ||
           data.currency !== "IDR"
         ) {
           throw new Error("Detail pembayaran tidak sesuai.");
